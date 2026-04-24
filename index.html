@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторна 4 - Кирило Без</title>
+    <style>
+        /* Сучасна темна тема для відмінності від інших робіт */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --accent: #bb86fc;
+            --border: #333;
+        }
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-color); color: var(--text-color); padding: 20px; line-height: 1.5; }
+        h1 { text-align: center; color: var(--accent); margin-bottom: 30px; }
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+        section { background: var(--card-bg); padding: 20px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h3 { margin-top: 0; color: #fff; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        input, button, select { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid var(--border); background: #2c2c2c; color: #fff; box-sizing: border-box; }
+        button { background-color: var(--accent); color: #000; font-weight: bold; cursor: pointer; transition: 0.3s; border: none; }
+        button:hover { background-color: #9965f4; }
+        .output { margin-top: 10px; padding: 10px; background: #000; border-radius: 5px; color: #03dac6; font-family: monospace; min-height: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>Вбудовані об'єкти: JS Lab 4</h1>
+    
+    <div class="grid-container">
+        
+        <section>
+            <h3>1. Поточна дата та час</h3>
+            <div id="out-1" class="output">Очікування даних...</div>
+        </section>
+
+        <section>
+            <h3>2. Кількість прожитих днів</h3>
+            <button id="btn-2">Ввести дату народження</button>
+            <input type="text" id="out-2" disabled placeholder="Результат у днях...">
+        </section>
+
+        <section>
+            <h3>3. Площа прямокутника (Math)</h3>
+            <input type="number" id="rect-w" placeholder="Довжина">
+            <input type="number" id="rect-h" placeholder="Ширина">
+            <button id="btn-3">Обчислити площу</button>
+            <input type="text" id="out-3" disabled placeholder="Площа">
+        </section>
+
+        <section>
+            <h3>4. Інформація про день (Об'єкт)</h3>
+            <button id="btn-4">Отримати поточний день</button>
+            <div id="out-4" class="output"></div>
+        </section>
+
+        <section>
+            <h3>5. Дата N днів тому</h3>
+            <input type="number" id="days-past" placeholder="Введіть кількість днів (N)">
+            <button id="btn-5">Розрахувати</button>
+            <div id="out-5" class="output"></div>
+        </section>
+
+        <section>
+            <h3>6. Секунди доби</h3>
+            <button id="btn-6">Аналіз часу доби</button>
+            <div id="out-6" class="output"></div>
+        </section>
+
+        <section>
+            <h3>7. Різниця між датами</h3>
+            <input type="date" id="date-a">
+            <input type="date" id="date-b">
+            <button id="btn-7">Знайти різницю (у днях)</button>
+            <div id="out-7" class="output"></div>
+        </section>
+
+        <section>
+            <h3>8. Функція formatDate()</h3>
+            <button id="btn-8">Протестувати формати</button>
+            <div id="out-8" class="output" style="color: #ffb74d;"></div>
+        </section>
+
+        <section>
+            <h3>9. Локалізація дати</h3>
+            <select id="lang-select">
+                <option value="uk-UA">Українська (uk-UA)</option>
+                <option value="en-US">Англійська (en-US)</option>
+                <option value="de-DE">Німецька (de-DE)</option>
+                <option value="ja-JP">Японська (ja-JP)</option>
+            </select>
+            <button id="btn-9">Вивести дату</button>
+            <div id="out-9" class="output"></div>
+        </section>
+
+    </div>
+
+    <script>
+        // Використовуємо сучасний підхід: const та стрілочні функції
+
+        // Завдання 1
+        const showCurrentDateTime = () => {
+            const now = new Date();
+            const months = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
+            const days = ["неділя", "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота"];
+            const m = String(now.getMinutes()).padStart(2, '0');
+            
+            document.querySelector('#out-1').innerHTML = 
+                `Дата: ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} року<br>
+                 День тижня: ${days[now.getDay()]}<br>
+                 Час: ${now.getHours()}:${m}`;
+        };
+        window.addEventListener('load', showCurrentDateTime);
+
+        // Завдання 2
+        document.querySelector('#btn-2').addEventListener('click', () => {
+            const birthStr = prompt("Введіть дату народження (РРРР-ММ-ДД):", "2006-05-16");
+            if (!birthStr) return;
+            const birthDate = new Date(birthStr);
+            if (isNaN(birthDate)) {
+                document.querySelector('#out-2').value = "Помилка формату";
+                return;
+            }
+            const diffMs = Date.now() - birthDate.getTime();
+            const livedDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            document.querySelector('#out-2').value = `${livedDays} днів`;
+        });
+
+        // Завдання 3
+        document.querySelector('#btn-3').addEventListener('click', () => {
+            const width = Number(document.querySelector('#rect-w').value);
+            const height = Number(document.querySelector('#rect-h').value);
+            document.querySelector('#out-3').value = (width > 0 && height > 0) ? (width * height) : "Введіть числа";
+        });
+
+        // Завдання 4
+        const getDayObj = (dateObj) => {
+            let dayNum = dateObj.getDay();
+            dayNum = dayNum === 0 ? 7 : dayNum; // Адаптація неділі під 7
+            const dayNames = ['-', 'понеділок', 'вівторок', 'середа', 'четвер', 'п\'ятниця', 'субота', 'неділя'];
+            return { dayNumber: dayNum, dayName: dayNames[dayNum] };
+        };
+        document.querySelector('#btn-4').addEventListener('click', () => {
+            const data = getDayObj(new Date());
+            document.querySelector('#out-4').innerHTML = `dayNumber: ${data.dayNumber} <br>dayName: ${data.dayName}`;
+        });
+
+        // Завдання 5
+        document.querySelector('#btn-5').addEventListener('click', () => {
+            const n = parseInt(document.querySelector('#days-past').value) || 0;
+            const targetDate = new Date();
+            targetDate.setDate(targetDate.getDate() - n);
+            document.querySelector('#out-5').textContent = targetDate.toLocaleDateString('uk-UA');
+        });
+
+        // Завдання 6
+        document.querySelector('#btn-6').addEventListener('click', () => {
+            const now = new Date();
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            
+            const passed = Math.round((now - startOfDay) / 1000);
+            const remaining = Math.round((endOfDay - now) / 1000);
+            
+            document.querySelector('#out-6').innerHTML = `Пройшло: ${passed} сек.<br>Залишилось: ${remaining} сек.`;
+        });
+
+        // Завдання 7
+        document.querySelector('#btn-7').addEventListener('click', () => {
+            const d1 = new Date(document.querySelector('#date-a').value);
+            const d2 = new Date(document.querySelector('#date-b').value);
+            if (isNaN(d1) || isNaN(d2)) {
+                document.querySelector('#out-7').textContent = "Оберіть дві дати";
+                return;
+            }
+            const diffDays = Math.abs(d1 - d2) / (1000 * 60 * 60 * 24);
+            document.querySelector('#out-7').textContent = `${Math.floor(diffDays)} днів`;
+        });
+
+        // Завдання 8
+        const formatDate = (date) => {
+            const diffSec = Math.round((Date.now() - date) / 1000);
+            if (diffSec < 1) return "тільки що";
+            if (diffSec < 60) return `${diffSec} сек. назад`;
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)} хв. назад`;
+            
+            const dd = String(date.getDate()).padStart(2, '0');
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const yy = String(date.getFullYear()).slice(-2);
+            const hh = String(date.getHours()).padStart(2, '0');
+            const mn = String(date.getMinutes()).padStart(2, '0');
+            return `${dd}.${mm}.${yy} ${hh}:${mn}`;
+        };
+        document.querySelector('#btn-8').addEventListener('click', () => {
+            const logs = [
+                `0 сек: ${formatDate(new Date())}`,
+                `15 сек: ${formatDate(new Date(Date.now() - 15000))}`,
+                `10 хв: ${formatDate(new Date(Date.now() - 600000))}`,
+                `Давня: ${formatDate(new Date(Date.now() - 90000000))}`
+            ];
+            document.querySelector('#out-8').innerHTML = logs.join('<br>');
+        });
+
+        // Завдання 9
+        document.querySelector('#btn-9').addEventListener('click', () => {
+            const locale = document.querySelector('#lang-select').value;
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            document.querySelector('#out-9').textContent = new Date().toLocaleString(locale, options);
+        });
+
+    </script>
+</body>
+</html>
